@@ -92,7 +92,6 @@ public class ComandoAggiornaTema implements Comando {
 
             } else if (c instanceof JToolBar tb) {
                 tb.setBackground(bg);
-                tb.setBorder(BorderFactory.createEmptyBorder()); // Rende Flat la toolbar
                 applicaRicorsivo(tb, bg, fg);
 
             } else if (c instanceof JComboBox<?> combo) {

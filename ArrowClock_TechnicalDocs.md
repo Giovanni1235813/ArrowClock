@@ -98,10 +98,10 @@ Each class implements `Comando` and encapsulates exactly one operation.
 | `ComandoReset` | G key / RESET button | Stops all timers, returns to `ATTESA`, clears recovery state. |
 | `ComandoFermaTutto` | Multiple commands | Atomic stop: halts timers, resets phase and times, restores colours. Used internally. |
 | `ComandoEmergenza` | ENTER key | Activates or resolves emergency mode (freeze → blink → STOP). |
-| `ComandoRecupero` | R key | Manages recovery phase: immediate 40s, booking, or +40s increment. |
+| `ComandoRecupero` | R key | Manages recovery phase: immediate activation, booking, or cancellation. |
 | `Comando4Fischi` | P key | Books 4 whistles for the end of the current phase (bounced/hanging arrows). |
 | `ComandoChiudiRecupero` | Auto / SPACE during recovery | Ends recovery with 3 whistles, resets to `ATTESA`. |
-| `ComandoInnescaRecupero` | End of end (if recovery booked) | Transitions to `RECUPERO_ATTESA` with 40s initial time. |
+| `ComandoInnescaRecupero` | End of end (if recovery booked) | Transitions to `RECUPERO_ATTESA` with configured recovery time (arrows × seconds). |
 | `ComandoTickTimer` | `MotoreTimer` (every second) | One-second countdown logic, delegates to phase-specific handlers. |
 | `ComandoIniziaPrepSingola` | Start of end (linear mode) | Sets `PREPARAZIONE_ROSSO`, loads T1, applies RED colour. |
 | `ComandoPassaAlTiroSingolo` | T1 timeout / SPACE skip | Sets `TIRO_VERDE_GIALLO`, loads T2, applies GREEN or YELLOW. |
@@ -119,7 +119,7 @@ Each class implements `Comando` and encapsulates exactly one operation.
 | `ComandoAggiornaTestoTurno` | Phase / turn changes | Recalculates and sets the turn label on all displays and the turn button. |
 | `ComandoAggiornaTesti` | Language change | Refreshes all static labels, titled borders, and combo renderers. |
 | `ComandoAggiornaTema` | Theme toggle | Recursively applies dark/light colours to the entire operator panel. |
-| `ComandoApplicaLayoutMonitor` | Mode/phase changes | Selects which CardLayout card (SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE) to show. |
+| `ComandoApplicaLayoutMonitor` | Mode/phase changes | Selects which CardLayout card (SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE/BANDIERA) to show. |
 | `ComandoImpostaColoriSingoli` | Colour-triggering phases | Sets the background colour of the single-mode semaphore panel + text colour. |
 | `ComandoImpostaColoriScontro` | Colour-triggering phases (match) | Sets independent background colours for left and right semaphore panels. |
 | `ComandoRipristinaColoriSemaforo` | Theme change | Re-applies the correct semaphore colour for the current phase after a theme switch. |
@@ -145,7 +145,7 @@ Each class implements `Comando` and encapsulates exactly one operation.
 | Class | Role |
 |---|---|
 | `CostruttoreOperatore` | Assembles the entire operator window: title bar, toolbar, 4-quadrant grid, bottom bar. Wires all action listeners. |
-| `DisplayArciere` | Builds one external archer display window with CardLayout for SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE modes. Manages its own font state and responsive resize listener. |
+| `DisplayArciere` | Builds one external archer display window with CardLayout for SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE/BANDIERA modes. Manages its own font state and responsive resize listener. |
 | `DialogTempo` | Modal dialog for manual time correction during emergency. Supports ±40s, arrow-count × seconds calculation, keyboard bindings. |
 | `DialogNomiScontro` | Modal dialog for entering competitor/team names shown on the boards. |
 | `FabbricaCombo` | Factory creating themed `JComboBox` instances with custom `ComboTemaUI` and `RendererComboLocalizzato`. |
@@ -260,11 +260,12 @@ At startup, `createArcherWindow()` enumerates `GraphicsDevice` instances:
 - **Two or more monitors:** fullscreen undecorated windows on each secondary screen.
 
 ### 7.2 CardLayout
-Each `DisplayArciere` and the operator miniature panel use `CardLayout` with four named cards:
+Each `DisplayArciere` and the operator miniature panel use `CardLayout` with five named cards:
 - `"SINGOLO"` — full-screen single timer panel.
 - `"SCONTRO"` — split-screen left/right panels.
 - `"TURNI"` — full-screen team/group turn display (dark background).
 - `"IDENTIFICAZIONE"` — blue panel showing the monitor's sequential number.
+- `"BANDIERA"` — black panel displaying `flag.png` (or fallback text) during National Anthem mode.
 
 `ComandoApplicaLayoutMonitor` selects the correct card on every state change.
 
@@ -381,7 +382,7 @@ The suite (`EsecutoreTest`) covers the competition-critical flows, asserting bot
 
 - linear qualification: full two-turn INDOOR cycle (2 → 1 → 2 → 1 → 3 whistles), silent manual skip, yellow warning at T3;
 - head-to-head match: individual chess-clock (SX ⇄ DX, exchanges, 2 → 1 → 1 → 3 whistles), recovery disabled during a match;
-- equipment recovery (booked 5-whistle path and immediate +40s) and emergency freeze/restore;
+- equipment recovery (booked 5-whistle path and immediate activation/cancellation) and emergency freeze/restore;
 - log summary counting only *Match in Progress* periods.
 
 ```bash
@@ -454,10 +455,10 @@ Ogni classe implementa `Comando` e incapsula esattamente un'operazione.
 | `ComandoReset` | Tasto G / pulsante RESET | Ferma tutto, torna ad `ATTESA`, annulla lo stato di recupero. |
 | `ComandoFermaTutto` | Più comandi | Stop atomico: ferma i timer, azzera fase e tempi, ripristina i colori. Uso interno. |
 | `ComandoEmergenza` | Tasto INVIO | Attiva o risolve la modalità emergenza (congela → lampeggia → STOP). |
-| `ComandoRecupero` | Tasto R | Gestisce il recupero: 40s immediati, prenotazione, o incremento +40s. |
+| `ComandoRecupero` | Tasto R | Gestisce il recupero: attivazione immediata, prenotazione, o annullamento. |
 | `Comando4Fischi` | Tasto P | Prenota i 4 fischi per la fine della fase corrente (frecce rimbalzate/penzolanti). |
 | `ComandoChiudiRecupero` | Auto / SPAZIO durante recupero | Termina il recupero con 3 fischi, torna ad `ATTESA`. |
-| `ComandoInnescaRecupero` | Fine volée (se recupero prenotato) | Transisce a `RECUPERO_ATTESA` con 40s iniziali. |
+| `ComandoInnescaRecupero` | Fine volée (se recupero prenotato) | Transisce a `RECUPERO_ATTESA` con il tempo configurato (frecce × secondi). |
 | `ComandoTickTimer` | `MotoreTimer` (ogni secondo) | Logica conto alla rovescia di un secondo, delega ai gestori specifici per fase. |
 | `ComandoIniziaPrepSingola` | Inizio volée (modalità lineare) | Imposta `PREPARAZIONE_ROSSO`, carica T1, applica colore ROSSO. |
 | `ComandoPassaAlTiroSingolo` | Timeout T1 / skip SPAZIO | Imposta `TIRO_VERDE_GIALLO`, carica T2, applica VERDE o GIALLO. |
@@ -475,7 +476,7 @@ Ogni classe implementa `Comando` e incapsula esattamente un'operazione.
 | `ComandoAggiornaTestoTurno` | Cambi di fase/turno | Ricalcola e imposta l'etichetta del turno su tutti i display e il pulsante di turno. |
 | `ComandoAggiornaTesti` | Cambio lingua | Aggiorna tutte le etichette statiche, i bordi titolati e i renderer dei combo. |
 | `ComandoAggiornaTema` | Toggle tema | Applica ricorsivamente i colori scuro/chiaro all'intero pannello operatore. |
-| `ComandoApplicaLayoutMonitor` | Cambi modalità/fase | Seleziona quale card del CardLayout (SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE) mostrare. |
+| `ComandoApplicaLayoutMonitor` | Cambi modalità/fase | Seleziona quale card del CardLayout (SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE/BANDIERA) mostrare. |
 | `ComandoImpostaColoriSingoli` | Fasi che cambiano colore | Imposta il colore di sfondo del pannello semaforo in modalità singola + colore testo. |
 | `ComandoImpostaColoriScontro` | Fasi che cambiano colore (scontro) | Imposta colori indipendenti per i pannelli semaforo sinistro e destro. |
 | `ComandoRipristinaColoriSemaforo` | Cambio tema | Riapplica il colore semaforo corretto per la fase corrente dopo un cambio tema. |
@@ -501,7 +502,7 @@ Ogni classe implementa `Comando` e incapsula esattamente un'operazione.
 | Classe | Ruolo |
 |---|---|
 | `CostruttoreOperatore` | Assembla l'intera finestra operatore: barra del titolo, toolbar, griglia a 4 quadranti, barra inferiore. Collega tutti gli action listener. |
-| `DisplayArciere` | Costruisce una finestra display arcieri esterna con CardLayout per le modalità SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE. Gestisce il proprio stato font e il listener di resize responsivo. |
+| `DisplayArciere` | Costruisce una finestra display arcieri esterna con CardLayout per le modalità SINGOLO/SCONTRO/TURNI/IDENTIFICAZIONE/BANDIERA. Gestisce il proprio stato font e il listener di resize responsivo. |
 | `DialogTempo` | Dialog modale per la correzione manuale del tempo durante l'emergenza. Supporta ±40s, calcolo frecce × secondi, binding tastiera. |
 | `DialogNomiScontro` | Dialog modale per inserire i nomi degli arcieri/squadre mostrati sui tabelloni. |
 | `FabbricaCombo` | Factory per creare istanze `JComboBox` tematizzate con `ComboTemaUI` e `RendererComboLocalizzato` personalizzati. |
@@ -616,11 +617,12 @@ All'avvio, `createArcherWindow()` enumera le istanze `GraphicsDevice`:
 - **Due o più monitor:** finestre senza decorazioni a schermo intero su ciascuno schermo secondario.
 
 ### 7.2 CardLayout
-Ogni `DisplayArciere` e il pannello miniatura dell'operatore usano `CardLayout` con quattro card nominate:
+Ogni `DisplayArciere` e il pannello miniatura dell'operatore usano `CardLayout` con cinque card nominate:
 - `"SINGOLO"` — pannello timer singolo a schermo intero.
 - `"SCONTRO"` — pannelli sinistro/destro affiancati.
 - `"TURNI"` — display turni a schermo intero (sfondo scuro).
 - `"IDENTIFICAZIONE"` — pannello blu che mostra il numero progressivo del monitor.
+- `"BANDIERA"` — pannello nero che mostra `flag.png` (o testo di fallback) durante la modalità Inno Nazionale.
 
 `ComandoApplicaLayoutMonitor` seleziona la card corretta ad ogni cambio di stato.
 
@@ -737,7 +739,7 @@ La suite (`EsecutoreTest`) copre i flussi critici per la gara, verificando sia l
 
 - qualifica lineare: ciclo INDOOR completo a due turni (2 → 1 → 2 → 1 → 3 fischi), salto manuale silenzioso, avviso giallo a T3;
 - scontro testa-a-testa: chess-clock individuale (SX ⇄ DX, scambi, 2 → 1 → 1 → 3 fischi), recupero disabilitato durante lo scontro;
-- recupero materiale (percorso prenotato a 5 fischi e immediato +40s) ed emergenza congela/ripristina;
+- recupero materiale (percorso prenotato a 5 fischi e attivazione immediata/annullamento) ed emergenza congela/ripristina;
 - riepilogo log che conta solo i periodi con *Gara in Corso* attiva.
 
 ```bash

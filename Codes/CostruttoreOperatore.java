@@ -218,36 +218,39 @@ public class CostruttoreOperatore {
         JPanel toolbarContainer = new JPanel(new GridLayout(2, 1, 0, 5));
         toolbarContainer.setOpaque(false);
 
-        JToolBar row1 = new JToolBar();
-        row1.setFloatable(false); row1.setBorderPainted(false);
-        row1.setOpaque(false); row1.setLayout(new FlowLayout(FlowLayout.CENTER));
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 2));
+        row1.setOpaque(false);
 
         row1.add(costruisciBottoneGara());
-        row1.addSeparator(new Dimension(30, 0));
+        row1.add(Box.createHorizontalStrut(20));
         row1.add(costruisciBottoneFormato());
-        row1.addSeparator(new Dimension(15, 0));
+        row1.add(Box.createHorizontalStrut(10));
         row1.add(costruisciBottoneSuono());
-        row1.addSeparator(new Dimension(15, 0));
+        row1.add(Box.createHorizontalStrut(10));
         row1.add(costruisciBottoneTema());
-        row1.addSeparator(new Dimension(15, 0));
+        row1.add(Box.createHorizontalStrut(10));
         row1.add(costruisciBottoneLingua());
 
-        JToolBar row2 = new JToolBar();
-        row2.setFloatable(false); row2.setBorderPainted(false);
-        row2.setOpaque(false); row2.setLayout(new FlowLayout(FlowLayout.CENTER));
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 2));
+        row2.setOpaque(false);
 
         row2.add(costruisciBottoneToggleTurni());
         app.lblSuMonitor = new JLabel(GestoreLingua.t("lbl.sux"));
         row2.add(app.lblSuMonitor);
         row2.add(costruisciComboSelettoreDisplay());
-        row2.addSeparator(new Dimension(30, 0));
+        row2.add(Box.createHorizontalStrut(20));
         row2.add(costruisciBottoneIdentifica());
-        row2.addSeparator(new Dimension(30, 0));
+        row2.add(Box.createHorizontalStrut(20));
         row2.add(costruisciBottoneInno());
 
         toolbarContainer.add(row1);
         toolbarContainer.add(row2);
         return toolbarContainer;
+    }
+
+    private void allargaBottoneToolbar(AbstractButton btn) {
+        btn.setFocusable(false);
+        btn.setMargin(new Insets(4, 24, 4, 24));
     }
 
     private JToggleButton costruisciBottoneInno() {
@@ -259,15 +262,24 @@ public class CostruttoreOperatore {
                 Color f = app.isDarkMode ? Color.WHITE : Color.BLACK;
                 setBackground(b ? n : d); setForeground(b ? f : Color.GRAY);
             }
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 24, d.height);
+            }
         };
-        app.btnInno.setFocusable(false);
+        allargaBottoneToolbar(app.btnInno);
         app.btnInno.addActionListener(e -> new ComandoInno(app).esegui());
         return app.btnInno;
     }
 
     private JButton costruisciBottoneLingua() {
-        app.btnLingua = new JButton(GestoreLingua.t("btn.lingua"));
-        app.btnLingua.setFocusable(false);
+        app.btnLingua = new JButton(GestoreLingua.t("btn.lingua")) {
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 24, d.height);
+            }
+        };
+        allargaBottoneToolbar(app.btnLingua);
         app.btnLingua.setBackground(new Color(70, 130, 180));
         app.btnLingua.setForeground(Color.WHITE);
         app.btnLingua.addActionListener(e -> new ComandoCambiaLingua(app).esegui());
@@ -286,8 +298,12 @@ public class CostruttoreOperatore {
                     setForeground(b ? Color.WHITE : Color.LIGHT_GRAY);
                 }
             }
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 28, d.height);
+            }
         };
-        app.btnGaraInCorso.setFocusable(false);
+        allargaBottoneToolbar(app.btnGaraInCorso);
         app.btnGaraInCorso.setBackground(Color.RED);
         app.btnGaraInCorso.setForeground(Color.WHITE);
         app.btnGaraInCorso.addActionListener(e -> gestioneGaraInCorso());
@@ -297,6 +313,7 @@ public class CostruttoreOperatore {
     private void gestioneGaraInCorso() {
         app.isGaraInCorso = app.btnGaraInCorso.isSelected();
         app.btnGaraInCorso.setText(GestoreLingua.t(app.isGaraInCorso ? "btn.gara.on" : "btn.gara.off"));
+        app.btnGaraInCorso.revalidate();
         new ComandoBloccaInterfaccia(app, app.faseAttuale != Fase.ATTESA).esegui();
 
         if (app.isGaraInCorso) {
@@ -319,8 +336,13 @@ public class CostruttoreOperatore {
     }
 
     private JButton costruisciBottoneFormato() {
-        app.btnFormatoTempo = new JButton(GestoreLingua.t("btn.formato.sec"));
-        app.btnFormatoTempo.setFocusable(false);
+        app.btnFormatoTempo = new JButton(GestoreLingua.t("btn.formato.sec")) {
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 28, d.height);
+            }
+        };
+        allargaBottoneToolbar(app.btnFormatoTempo);
         app.btnFormatoTempo.addActionListener(e -> {
             app.statoFormatoTempo = (app.statoFormatoTempo + 1) % 3;
             new ComandoAggiornaBottoni(app).esegui();
@@ -330,22 +352,33 @@ public class CostruttoreOperatore {
     }
 
     private JButton costruisciBottoneSuono() {
-        app.btnSuono = new JButton(GestoreLingua.t("btn.suono.on"));
+        app.btnSuono = new JButton(GestoreLingua.t("btn.suono.on")) {
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 24, d.height);
+            }
+        };
         app.btnSuono.setBackground(Color.GREEN); app.btnSuono.setForeground(Color.BLACK);
-        app.btnSuono.setFocusable(false);
+        allargaBottoneToolbar(app.btnSuono);
         app.btnSuono.addActionListener(e -> {
             app.isSuonoAttivo = !app.isSuonoAttivo;
             if (!app.isSuonoAttivo) MotoreAudio.istanza().azzeraCodaFischi();
             app.btnSuono.setText(GestoreLingua.t(app.isSuonoAttivo ? "btn.suono.on" : "btn.suono.off"));
             app.btnSuono.setBackground(app.isSuonoAttivo ? Color.GREEN : Color.RED);
             app.btnSuono.setForeground(app.isSuonoAttivo ? Color.BLACK : Color.WHITE);
+            app.btnSuono.revalidate();
         });
         return app.btnSuono;
     }
 
     private JButton costruisciBottoneTema() {
-        app.btnTema = new JButton(GestoreLingua.t("btn.tema"));
-        app.btnTema.setFocusable(false);
+        app.btnTema = new JButton(GestoreLingua.t("btn.tema")) {
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 28, d.height);
+            }
+        };
+        allargaBottoneToolbar(app.btnTema);
         app.btnTema.addActionListener(e -> {
             app.isDarkMode = !app.isDarkMode;
             new ComandoAggiornaTema(app).esegui();
@@ -363,14 +396,19 @@ public class CostruttoreOperatore {
                 if (isSelected()) { setBackground(new Color(100,149,237)); setForeground(Color.BLACK); }
                 else              { setBackground(b ? n : d); setForeground(b ? f : Color.GRAY); }
             }
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 32, d.height);
+            }
         };
-        app.btnToggleTurniSpecial.setFocusable(false);
+        allargaBottoneToolbar(app.btnToggleTurniSpecial);
         app.btnToggleTurniSpecial.addActionListener(e -> {
             boolean on = app.btnToggleTurniSpecial.isSelected();
             app.btnToggleTurniSpecial.setText(GestoreLingua.t(on ? "btn.display.on" : "btn.display.off"));
             if (on) { app.btnToggleTurniSpecial.setBackground(new Color(100,149,237)); app.btnToggleTurniSpecial.setForeground(Color.BLACK); }
             else    { app.btnToggleTurniSpecial.setBackground(app.isDarkMode ? new Color(60,60,60) : new Color(220,220,220)); app.btnToggleTurniSpecial.setForeground(app.isDarkMode ? Color.WHITE : Color.BLACK); }
             app.comboSelettoreDisplay.setEnabled(!on);
+            app.btnToggleTurniSpecial.revalidate();
             new ComandoApplicaLayoutMonitor(app).esegui();
         });
         return app.btnToggleTurniSpecial;
@@ -395,8 +433,12 @@ public class CostruttoreOperatore {
                 Color f = app.isDarkMode ? Color.WHITE : Color.BLACK;
                 setBackground(b ? n : d); setForeground(b ? f : Color.GRAY);
             }
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                return new Dimension(d.width + 32, d.height);
+            }
         };
-        app.btnIdentificaMonitor.setFocusable(false);
+        allargaBottoneToolbar(app.btnIdentificaMonitor);
         app.btnIdentificaMonitor.addActionListener(e -> new ComandoIdentificaMonitor(app).esegui());
         return app.btnIdentificaMonitor;
     }

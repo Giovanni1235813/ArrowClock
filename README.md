@@ -31,7 +31,7 @@ It supports:
 - **Head-to-head match** mode (Alternating and Simultaneous) for Individual / Teams / Mix-Team with dynamic time calculation
 - **Shoot-off** format (Alternating and Simultaneous)
 - **Emergency freeze** with time adjustment dialog
-- **Equipment recovery** phase with booking and +40s increments
+- **Equipment recovery** phase with booking, cancel, and configurable arrows × seconds duration
 - **National Anthem mode** with automatic flag display and portable `.wav` audio playback
 - **Bilingual UI** (English / Italian, switchable at runtime)
 - **Automatic log file** recording every session event, bracketed by software open/close times, with an end-of-session **match summary** (statistics counted only while *Match in Progress* is ON)
@@ -90,7 +90,7 @@ If you just want to run the software and are not a developer, follow these simpl
 | `Space` | Start end / Skip phase |
 | `Enter` | Emergency / Resume |
 | `G` | Reset match |
-| `R` | Recovery / +40s / Book |
+| `R` | Recovery / Cancel / Book |
 | `P` | 4 Whistles (book/cancel) |
 | `F` | Manual whistle |
 | `T` | Rotate starting turn |
